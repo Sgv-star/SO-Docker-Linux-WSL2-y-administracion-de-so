@@ -1,0 +1,174 @@
+# Entorno multicontenedor - entornos de desarrollo (Docker + WSL2 Ubuntu)
+#
+# Arranque rapido (desde Ubuntu/WSL2, nunca PowerShell):
+#   cd contenedor
+#   cp .env.example .env        # ajusta contrasenas si quieres
+#   docker compose up -d --build
+#   docker compose ps
+#
+# O simplemente ejecuta ./contenedor/iniciar.sh desde la raiz del repositorio.
+#
+# Puertos: panel 8080 | api 3000 | db 5432 | pgadmin 5050 | jupyter 8888
+#
+# El servicio `monitor` se ejecuta con pid: host y el sistema de archivos del
+# WSL montado en /host (solo lectura), de modo que el panel muestra los recursos
+# de la distro Linux y no los del contenedor aislado. Sigue estando en la red
+# entorno_net, por lo que Nginx lo alcanza por el nombre de servicio "monitor".
+
+name: entorno-lab
+
+networks:
+  entorno_net:
+    driver: bridge
+
+volumes:
+  pgdata:
+  pgadmin_data:
+  jupyter_data:
+
+services:
+  # ---------------------------------------------------------------------------
+  # Monitor de recursos del sistema operativo (Python + Flask)
+  # ---------------------------------------------------------------------------
+  monitor:
+    image: monitor-so:1.0
+    build:
+      # Contexto relativo a este archivo: funciona desde cualquier ruta.
+      context: "../monitor"
+    container_name: monitor
+    restart: unless-stopped
+    # pid: host -> ve todos los procesos del WSL.
+    pid: host
+    volumes:
+      # Solo lectura: el contenedor no puede modificar el sistema anfitrion.
+      - "/:/host:ro"
+    environment:
+      HOST_ROOT: "/host"
+      PORT: "5000"
+    security_opt:
+      - "no-new-privileges:true"
+    networks:
+      - entorno_net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:5000/api/salud"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # Servidor web Nginx: panel estatico + proxy inverso hacia el monitor
+  # ---------------------------------------------------------------------------
+  web:
+    image: nginx:1.27-alpine
+    container_name: web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      # Rutas relativas a este archivo: no dependen del directorio de trabajo.
+      - "../web:/usr/share/nginx/html:ro"
+      - "../web/nginx.conf:/etc/nginx/conf.d/default.conf:ro"
+    networks:
+      - entorno_net
+    depends_on:
+      monitor:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # API Node.js + Express (servicio 3 de la guia tecnica)
+  # ---------------------------------------------------------------------------
+  api:
+    image: node:20-alpine
+    container_name: api
+    restart: unless-stopped
+    working_dir: /app
+    command: ["sh", "-c", "npm install --omit=dev && node server.js"]
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-entorno}
+      DB_USER: ${POSTGRES_USER:-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
+    volumes:
+      - "./api:/app"
+      # node_modules en volumen aparte: evita escribir en el repo del host.
+      - "/app/node_modules"
+    networks:
+      - entorno_net
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Base de datos PostgreSQL 16 con persistencia
+  # ---------------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-entorno}
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - "pgdata:/var/lib/postgresql/data"
+      # Solo se ejecuta la primera vez (volumen vacio): crea la tabla visitas.
+      - "./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro"
+    networks:
+      - entorno_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-entorno}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # pgAdmin 4: administracion grafica de PostgreSQL
+  # ---------------------------------------------------------------------------
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    restart: unless-stopped
+    ports:
+      - "5050:80"
+    environment:
+      # pgAdmin rechaza dominios reservados como .local: usa .com
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@entorno.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin123}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    volumes:
+      - "pgadmin_data:/var/lib/pgadmin"
+    networks:
+      - entorno_net
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Jupyter Lab: notebooks para analizar las metricas
+  # ---------------------------------------------------------------------------
+  jupyter:
+    image: jupyter/scipy-notebook:latest
+    container_name: jupyter
+    restart: unless-stopped
+    ports:
+      - "8888:8888"
+    environment:
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-entorno}
+    volumes:
+      - "jupyter_data:/home/jovyan/work"
+    networks:
+      - entorno_net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8888/api"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

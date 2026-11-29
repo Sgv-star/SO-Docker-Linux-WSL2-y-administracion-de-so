@@ -1,0 +1,129 @@
+:root {
+  --fondo: #0f1420;
+  --panel: #171e2e;
+  --borde: #263149;
+  --texto: #e6ebf5;
+  --texto-suave: #8fa0bd;
+  --verde: #34d399;
+  --amarillo: #fbbf24;
+  --rojo: #f87171;
+  --azul: #38bdf8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  min-height: 100vh;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--borde);
+  background: var(--panel);
+}
+
+h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.3px; }
+h2 { margin: 0 0 12px; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-suave); }
+.subtitulo { margin: 4px 0 0; font-size: 0.85rem; color: var(--texto-suave); }
+
+.estado { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+.punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.estado-ok { background: var(--verde); box-shadow: 0 0 8px var(--verde); }
+.estado-error { background: var(--rojo); box-shadow: 0 0 8px var(--rojo); }
+.estado-desconocido { background: var(--amarillo); }
+
+button {
+  background: transparent;
+  border: 1px solid var(--borde);
+  color: var(--texto);
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+button:hover { border-color: var(--azul); color: var(--azul); }
+
+main { padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 20px; }
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.tarjeta, .panel {
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.medidor {
+  height: 10px;
+  background: #0b101a;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.relleno {
+  height: 100%;
+  width: 0;
+  background: var(--verde);
+  transition: width 0.4s ease, background 0.4s ease;
+}
+
+.valor { margin: 0; font-size: 2rem; font-weight: 600; }
+.unidad { font-size: 1rem; color: var(--texto-suave); margin-left: 4px; }
+.detalle { margin: 6px 0 10px; font-size: 0.8rem; color: var(--texto-suave); }
+
+canvas { width: 100%; display: block; }
+
+.lista-red { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
+.lista-red li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--borde); }
+.lista-red li:last-child { border-bottom: none; }
+.lista-red strong { color: var(--azul); font-weight: 500; }
+
+.paneles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+.nucleos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.nucleo { font-size: 0.75rem; color: var(--texto-suave); }
+.nucleo .medidor { margin: 4px 0 0; height: 6px; }
+
+.info { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 0.85rem; }
+.info dt { color: var(--texto-suave); }
+.info dd { margin: 0; text-align: right; word-break: break-word; }
+
+.tabla { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.tabla th, .tabla td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borde); }
+.tabla th { color: var(--texto-suave); font-weight: 500; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; }
+.tabla tbody tr:hover { background: #1c2537; }
+.vacio { text-align: center; color: var(--texto-suave); }
+
+.alto { background: var(--rojo) !important; }
+.medio { background: var(--amarillo) !important; }
+.bajo { background: var(--verde) !important; }
+
+.pie {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 28px;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  border-top: 1px solid var(--borde);
+}
+
+@media (max-width: 600px) {
+  main, .cabecera { padding-left: 16px; padding-right: 16px; }
+  .info { grid-template-columns: 1fr; }
+  .info dd { text-align: left; }
+}

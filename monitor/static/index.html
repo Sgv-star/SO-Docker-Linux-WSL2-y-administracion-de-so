@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor de Recursos · Linux / WSL2</title>
+  <link rel="stylesheet" href="/static/estilos.css" />
+</head>
+<body>
+  <header class="cabecera">
+    <div>
+      <h1>Monitor de Recursos</h1>
+      <p id="hostInfo" class="subtitulo">Cargando información del sistema…</p>
+    </div>
+    <div class="estado">
+      <span id="puntoEstado" class="punto estado-desconocido"></span>
+      <span id="textoEstado">Conectando…</span>
+      <button id="btnPausa" type="button">Pausar</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="tarjetas">
+      <article class="tarjeta">
+        <h2>CPU</h2>
+        <div class="medidor"><div id="barraCpu" class="relleno"></div></div>
+        <p class="valor"><span id="valorCpu">--</span><span class="unidad">%</span></p>
+        <p class="detalle" id="detalleCpu">--</p>
+        <canvas id="graficoCpu" height="60"></canvas>
+      </article>
+
+      <article class="tarjeta">
+        <h2>Memoria RAM</h2>
+        <div class="medidor"><div id="barraRam" class="relleno"></div></div>
+        <p class="valor"><span id="valorRam">--</span><span class="unidad">%</span></p>
+        <p class="detalle" id="detalleRam">--</p>
+        <canvas id="graficoRam" height="60"></canvas>
+      </article>
+
+      <article class="tarjeta">
+        <h2>Disco</h2>
+        <div class="medidor"><div id="barraDisco" class="relleno"></div></div>
+        <p class="valor"><span id="valorDisco">--</span><span class="unidad">%</span></p>
+        <p class="detalle" id="detalleDisco">--</p>
+      </article>
+
+      <article class="tarjeta">
+        <h2>Red</h2>
+        <ul class="lista-red" id="listaRed"></ul>
+      </article>
+    </section>
+
+    <section class="paneles">
+      <article class="panel">
+        <h2>Núcleos de CPU</h2>
+        <div id="nucleos" class="nucleos"></div>
+      </article>
+
+      <article class="panel">
+        <h2>Información del sistema</h2>
+        <dl id="infoSistema" class="info"></dl>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Procesos principales (por uso de memoria)</h2>
+      <table class="tabla">
+        <thead>
+          <tr><th>PID</th><th>Proceso</th><th>Usuario</th><th>CPU %</th><th>RAM %</th></tr>
+        </thead>
+        <tbody id="tablaProcesos">
+          <tr><td colspan="5" class="vacio">Sin datos</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <span>Ingeniería de Sistemas · Entorno de contenedores</span>
+    <span id="ultimaActualizacion">--</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
