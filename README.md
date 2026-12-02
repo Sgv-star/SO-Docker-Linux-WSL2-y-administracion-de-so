@@ -52,11 +52,15 @@ la **distro Ubuntu de WSL**, no el contenedor aislado.
 - **Docker Engine** y **Docker Compose** (v2)
 - **Git**
 
+> El monitor necesita `pid: host` y acceso de solo lectura a `/`, características
+> propias de Linux. Por eso el proyecto debe ejecutarse **dentro de Ubuntu WSL2**
+> (o en cualquier Linux), no en Windows nativo ni en macOS.
+
 ## Instalación
 
 ```bash
-git clone git@github.com:Sgv-star/SO-Docker-Linux-WSL2-y-administraci-n-de-so-s.git
-cd SO-Docker-Linux-WSL2-y-administraci-n-de-so-s
+git clone https://github.com/Sgv-star/SO-Docker-Linux-WSL2-y-administracion-de-so.git
+cd SO-Docker-Linux-WSL2-y-administracion-de-so
 ./contenedor/iniciar.sh
 ```
 
@@ -96,6 +100,75 @@ sudo service docker start      # equivalente en distros sin systemd
 ./contenedor/iniciar.sh        # levantar todo
 ./contenedor/iniciar.sh down   # detener y eliminar contenedores
 ./contenedor/iniciar.sh logs   # seguir los logs
+```
+
+### Administración del entorno
+
+Comandos de Docker pedidos en la guía, ejecutados desde Ubuntu WSL2.
+
+**Listar contenedores y su estado**
+
+```bash
+docker ps                                              # solo los activos
+docker ps -a                                           # incluye los detenidos
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+```
+
+**Ver los logs de un servicio**
+
+```bash
+docker logs db --tail 50        # últimas 50 líneas de PostgreSQL
+docker logs -f monitor          # seguir en vivo (Ctrl + C para salir)
+```
+
+**Entrar a un contenedor**
+
+```bash
+docker exec -it db psql -U admin -d entorno    # consola SQL
+docker exec -it web sh                         # shell dentro de Nginx
+```
+
+**Redes y volúmenes**
+
+```bash
+docker network ls      # debe aparecer entorno_net
+docker volume ls       # incluye entorno-lab_pgdata y *_pgadmin
+```
+
+**Ciclo de vida del entorno**
+
+```bash
+docker compose -f contenedor/docker-compose.yml up -d --build   # construye y levanta (o ./contenedor/iniciar.sh)
+docker compose -f contenedor/docker-compose.yml up -d           # levanta sin reconstruir imagenes
+docker compose -f contenedor/docker-compose.yml down            # detiene y elimina contenedores y red
+```
+
+> `down -v` **borra los volúmenes** y con ellos la base de datos. Úsalo solo si
+> quieres recrear `init.sql` desde cero.
+
+**Reiniciar un solo servicio sin tocar los demás**
+
+```bash
+docker compose -f contenedor/docker-compose.yml restart web
+```
+
+**Inspeccionar un contenedor (IP interna en `entorno_net`)**
+
+```bash
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' db
+```
+
+**Consumo de recursos de cada contenedor**
+
+```bash
+docker stats --no-stream
+```
+
+**Validar conectividad entre servicios**
+
+```bash
+curl -s http://localhost:3000/api/salud        # API Node -> PostgreSQL
+curl -s http://localhost:8080/api/salud        # panel -> monitor
 ```
 
 ### Ejecución local sin contenedores
@@ -151,6 +224,19 @@ mezclar el panel con el código Python. Tras editar el original, sincroniza:
 El monitor usa `pid: host` y monta `/` en modo lectura para ver los recursos de
 la distro Linux. Requiere que tu usuario pueda ejecutar Docker (grupo `docker`)
 y que el entorno no aplique restricciones de seguridad adicionales.
+
+### Errores comunes y cómo resolverlos
+
+| Error observado | Causa | Solución |
+| --- | --- | --- |
+| `Permission denied` al ejecutar `iniciar.sh` | El clon no conservó el bit de ejecución | `chmod +x contenedor/iniciar.sh` o `bash contenedor/iniciar.sh` |
+| `bad interpreter: /usr/bin/env^M` | El archivo se guardó con saltos CRLF | `sed -i 's/\r$//' contenedor/iniciar.sh` |
+| `Cannot connect to the Docker daemon` | El demonio de Docker está apagado | `sudo systemctl start docker` o `sudo service docker start` |
+| `permission denied ... docker.sock` | El usuario no está en el grupo `docker` | `sudo usermod -aG docker $USER && newgrp docker` |
+| `port is already allocated` (5432, 8080…) | Otro servicio ocupa ese puerto | Detén ese servicio o cambia el puerto del host en `docker-compose.yml` (p. ej. `"5433:5432"`) |
+| `ECONNREFUSED 127.0.0.1:5432` desde la API | Se usó `localhost` como host de la base | Dentro de Docker el host se llama **`db`**, no `localhost` |
+| La tabla `visitas` no aparece | El volumen ya existía de una ejecución previa | `docker compose down -v` y volver a levantar (borra los datos) |
+| La API responde al poco de arrancar, no al instante | `iniciar.sh` no espera a `api` ni `pgadmin` | Espera unos segundos o consulta `docker compose ps` |
 
 ## Endpoints de la aplicación
 

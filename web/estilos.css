@@ -122,6 +122,19 @@ canvas { width: 100%; display: block; }
   border-top: 1px solid var(--borde);
 }
 
+.integrantes {
+  text-align: center;
+  flex: 1;
+}
+
+@media (max-width: 720px) {
+  .pie {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+}
+
 @media (max-width: 600px) {
   main, .cabecera { padding-left: 16px; padding-right: 16px; }
   .info { grid-template-columns: 1fr; }
