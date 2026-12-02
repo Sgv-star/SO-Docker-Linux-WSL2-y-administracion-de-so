@@ -5,7 +5,9 @@
 #   ./contenedor/iniciar.sh down     -> detiene y elimina los contenedores
 #   ./contenedor/iniciar.sh logs     -> sigue los logs de todos los servicios
 #
-# Pensado para que cualquiera que clone el repositorio lo ejecute sin leer nada.
+# Si al ejecutarlo aparece "Permission denied", falta el bit de ejecucion.
+# Solucion:  chmod +x contenedor/iniciar.sh
+# Alternativa sin cambiar permisos:  bash contenedor/iniciar.sh
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"

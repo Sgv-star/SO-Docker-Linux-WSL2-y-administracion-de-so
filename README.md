@@ -56,6 +56,26 @@ cd SO-Docker-Linux-WSL2-y-administraci-n-de-so-s
 Ese único comando crea `contenedor/.env`, construye la imagen del monitor y
 levanta los seis servicios. Al terminar imprime las URLs y el estado.
 
+### Si aparece `Permission denied`
+
+Algunos sistemas (o un clon hecho antes de marcar los permisos) no conservan el
+bit de ejecución de los scripts. Se arregla con:
+
+```bash
+chmod +x contenedor/iniciar.sh monitor/iniciar.sh sincronizar-panel.sh
+```
+
+O bien se ejecuta con `bash` sin tocar permisos:
+
+```bash
+bash contenedor/iniciar.sh
+```
+
+> Si el clon se hizo en Windows y se copió a WSL, los archivos pueden tener
+> finales de línea `CRLF`, lo que produce errores como
+> `bad interpreter: /usr/bin/env^M`. En ese caso:
+> `sed -i 's/\r$//' contenedor/iniciar.sh`.
+
 Si Docker no responde, arranca el demonio primero:
 
 ```bash

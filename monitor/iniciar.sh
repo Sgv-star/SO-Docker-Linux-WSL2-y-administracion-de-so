@@ -2,6 +2,8 @@
 # Flujo de trabajo local (sin Docker)
 #   ./iniciar.sh          -> crea un entorno virtual, instala dependencias y arranca
 #   PORT=8000 ./iniciar.sh
+#
+# Si aparece "Permission denied":  chmod +x iniciar.sh   (o  bash iniciar.sh)
 set -euo pipefail
 
 cd "$(dirname "$0")"
