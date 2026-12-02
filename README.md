@@ -6,6 +6,13 @@ Universidad del Valle – Sede Tuluá).
 Consiste en un **monitor de recursos del sistema operativo** (Linux / WSL2) desplegado
 dentro de un entorno de contenedores Docker.
 
+## Autores
+
+| Nombre | Código |
+| --- | --- |
+| Santiago Gonzalez Villada | 2559994 |
+| Juan Manuel Vasquez Segura | 2559961 |
+
 ## Descripción
 
 Aplicación web que muestra en tiempo real CPU, memoria, disco, red y procesos
