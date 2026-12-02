@@ -59,7 +59,8 @@ levanta los seis servicios. Al terminar imprime las URLs y el estado.
 Si Docker no responde, arranca el demonio primero:
 
 ```bash
-sudo service docker start
+sudo systemctl start docker    # systemd (Ubuntu 24.04 y posteriores)
+sudo service docker start      # equivalente en distros sin systemd
 ```
 
 ### Comandos del entorno
@@ -135,7 +136,54 @@ y que el entorno no aplique restricciones de seguridad adicionales.
 
 ## Capturas de pantalla
 
-> Pendiente: agregar imágenes del panel en `docs/evidencias/`.
+Todas las imágenes están en [`docs/evidencias/`](docs/evidencias/) y se
+obtuvieron ejecutando el entorno completo con `./contenedor/iniciar.sh`.
+
+### Panel de monitoreo
+
+Vista en vivo de los recursos de la distro Linux/WSL2: CPU, memoria, disco, red,
+núcleos y los 25 procesos con mayor consumo de memoria.
+
+![Panel del monitor](docs/evidencias/01-panel-monitor.png)
+
+### Estado de los contenedores
+
+```
+$ cd contenedor && docker compose ps
+NAME      SERVICE   STATUS
+api       api       Up 5 minutes
+db        db        Up 5 minutes (healthy)
+jupyter   jupyter   Up 5 minutes (healthy)
+monitor   monitor   Up 5 minutes (healthy)
+pgadmin   pgadmin   Up 5 minutes
+web       web       Up 5 minutes
+
+$ curl -s http://localhost:8080/api/salud
+{"estado":"ok","marca_tiempo":"2026-12-01T23:55:48.182920+00:00","modo":"host"}
+```
+
+El campo `"modo": "host"` confirma que el monitor está leyendo el sistema Linux
+real y no únicamente su propio contenedor. La salida completa está en
+[`docs/evidencias/terminal-estado.txt`](docs/evidencias/terminal-estado.txt).
+
+### API Node.js conectada a PostgreSQL
+
+`/api/visitas` devuelve `{"visitas": 3}`, leídos de la tabla creada por
+`contenedor/db/init.sql`.
+
+![API Node](docs/evidencias/04-api-node.png)
+
+### Métricas en formato JSON
+
+Respuesta cruda de `/api/metricas`, la fuente de datos del panel.
+
+![Métricas JSON](docs/evidencias/05-api-metricas.png)
+
+### pgAdmin y Jupyter Lab
+
+| pgAdmin (puerto 5050) | Jupyter Lab (puerto 8888) |
+| --- | --- |
+| ![pgAdmin](docs/evidencias/02-pgadmin-login.png) | ![Jupyter](docs/evidencias/03-jupyter-login.png) |
 
 ## Documentación
 

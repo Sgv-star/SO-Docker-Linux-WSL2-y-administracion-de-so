@@ -68,8 +68,12 @@ function agregarMuestra(historial, valor) {
 
 function distribucionLegible(texto) {
   if (!texto) return "N/D";
+  // El backend ya envia el nombre limpio (PRETTY_NAME). Se mantiene el
+  // analisis del formato antiguo por compatibilidad con versiones previas.
   const nombre = texto.match(/PRETTY_NAME="?([^"\n]+)"?/);
-  return nombre ? nombre[1] : "Linux";
+  if (nombre) return nombre[1];
+  const primera = texto.split("\n")[0].trim();
+  return primera || "Linux";
 }
 
 function formatearDuracion(segundos) {

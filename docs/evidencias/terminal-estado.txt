@@ -1,0 +1,12 @@
+$ cd contenedor && docker compose ps
+NAME      IMAGE                           COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+api       node:20-alpine                  "docker-entrypoint.s…"   api       5 minutes ago   Up 5 minutes             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+db        postgres:16-alpine              "docker-entrypoint.s…"   db        5 minutes ago   Up 5 minutes (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+jupyter   jupyter/scipy-notebook:latest   "tini -g -- start-no…"   jupyter   5 minutes ago   Up 5 minutes (healthy)   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+monitor   monitor-so:1.0                  "python app.py"          monitor   5 minutes ago   Up 5 minutes (healthy)   5000/tcp
+pgadmin   dpage/pgadmin4:latest           "/entrypoint.sh"         pgadmin   5 minutes ago   Up 5 minutes             443/tcp, 0.0.0.0:5050->80/tcp, [::]:5050->80/tcp
+web       nginx:1.27-alpine               "/docker-entrypoint.…"   web       5 minutes ago   Up 5 minutes             0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+
+$ curl -s http://localhost:8080/api/salud
+{"estado":"ok","marca_tiempo":"2026-12-01T23:55:48.182920+00:00","modo":"host"}
+
