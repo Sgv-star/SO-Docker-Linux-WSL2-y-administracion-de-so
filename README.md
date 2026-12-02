@@ -210,6 +210,31 @@ En este modo el monitor se ejecuta sobre el propio Linux, así que
 > Las credenciales por defecto están en `contenedor/.env.example`. Cámbialas en
 > `contenedor/.env` si vas a exponer el entorno fuera de tu máquina.
 
+### Cambiar los puertos
+
+Si algún puerto ya está ocupado en tu máquina (lo más habitual es el **5432** por
+otro PostgreSQL o el **8080** por otro servidor web), edita `contenedor/.env` y
+cambia solo el puerto del host:
+
+```bash
+PUERTO_PANEL=8080
+PUERTO_API=3000
+PUERTO_DB=5433      # <- cambiado porque 5432 estaba ocupado
+PUERTO_PGADMIN=5050
+PUERTO_JUPYTER=8888
+```
+
+Después vuelve a levantar el entorno:
+
+```bash
+./contenedor/iniciar.sh down
+./contenedor/iniciar.sh
+```
+
+El script imprime las URLs con los puertos que hayas configurado. El puerto
+**interno** de cada contenedor no cambia, así que la comunicación entre
+servicios (`api` → `db:5432`, `web` → `monitor:5000`) sigue funcionando igual.
+
 ### Editar el panel
 
 El panel vive en `monitor/static/`. Nginx sirve una copia en `web/` para no
@@ -233,7 +258,7 @@ y que el entorno no aplique restricciones de seguridad adicionales.
 | `bad interpreter: /usr/bin/env^M` | El archivo se guardó con saltos CRLF | `sed -i 's/\r$//' contenedor/iniciar.sh` |
 | `Cannot connect to the Docker daemon` | El demonio de Docker está apagado | `sudo systemctl start docker` o `sudo service docker start` |
 | `permission denied ... docker.sock` | El usuario no está en el grupo `docker` | `sudo usermod -aG docker $USER && newgrp docker` |
-| `port is already allocated` (5432, 8080…) | Otro servicio ocupa ese puerto | Detén ese servicio o cambia el puerto del host en `docker-compose.yml` (p. ej. `"5433:5432"`) |
+| `port is already allocated` (5432, 8080…) | Otro servicio ocupa ese puerto | Cambia ese puerto en `contenedor/.env` (p. ej. `PUERTO_DB=5433`) y vuelve a levantar |
 | `ECONNREFUSED 127.0.0.1:5432` desde la API | Se usó `localhost` como host de la base | Dentro de Docker el host se llama **`db`**, no `localhost` |
 | La tabla `visitas` no aparece | El volumen ya existía de una ejecución previa | `docker compose down -v` y volver a levantar (borra los datos) |
 | La API responde al poco de arrancar, no al instante | `iniciar.sh` no espera a `api` ni `pgadmin` | Espera unos segundos o consulta `docker compose ps` |

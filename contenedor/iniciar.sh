@@ -61,9 +61,22 @@ done
 echo
 docker compose ps
 echo
-echo "Panel del monitor : http://localhost:8080"
-echo "API Node          : http://localhost:3000/api"
-echo "pgAdmin           : http://localhost:5050"
-echo "Jupyter Lab       : http://localhost:8888"
+
+# Lee los puertos efectivos del .env (mismos valores que usa docker compose).
+leer_puerto() {
+  local valor
+  valor="$(grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2 | tr -d ' \r')"
+  echo "${valor:-$2}"
+}
+PANEL="$(leer_puerto PUERTO_PANEL 8080)"
+API="$(leer_puerto PUERTO_API 3000)"
+PGADMIN="$(leer_puerto PUERTO_PGADMIN 5050)"
+JUPYTER="$(leer_puerto PUERTO_JUPYTER 8888)"
+
+echo "Panel del monitor : http://localhost:${PANEL}"
+echo "API Node          : http://localhost:${API}/api"
+echo "pgAdmin           : http://localhost:${PGADMIN}"
+echo "Jupyter Lab       : http://localhost:${JUPYTER}"
 echo
-echo "Comprobar el panel: curl -s http://localhost:8080/api/salud"
+echo "Comprobar el panel: curl -s http://localhost:${PANEL}/api/salud"
+echo "Cambiar puertos   : edita contenedor/.env (PUERTO_PANEL, PUERTO_API, ...)"

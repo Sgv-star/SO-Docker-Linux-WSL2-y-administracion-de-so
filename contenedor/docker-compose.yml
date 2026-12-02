@@ -8,7 +8,8 @@
 #
 # O simplemente ejecuta ./contenedor/iniciar.sh desde la raiz del repositorio.
 #
-# Puertos: panel 8080 | api 3000 | db 5432 | pgadmin 5050 | jupyter 8888
+# Puertos por defecto: panel 8080 | api 3000 | db 5432 | pgadmin 5050 | jupyter 8888
+# Todos son configurables desde contenedor/.env (PUERTO_PANEL, PUERTO_API, ...).
 #
 # El servicio `monitor` se ejecuta con pid: host y el sistema de archivos del
 # WSL montado en /host (solo lectura), de modo que el panel muestra los recursos
@@ -64,7 +65,8 @@ services:
     container_name: web
     restart: unless-stopped
     ports:
-      - "8080:80"
+      # Puerto configurable desde .env (PUERTO_PANEL). Si esta ocupado, cambialo.
+      - "${PUERTO_PANEL:-8080}:80"
     volumes:
       # Rutas relativas a este archivo: no dependen del directorio de trabajo.
       - "../web:/usr/share/nginx/html:ro"
@@ -85,7 +87,7 @@ services:
     working_dir: /app
     command: ["sh", "-c", "npm install --omit=dev && node server.js"]
     ports:
-      - "3000:3000"
+      - "${PUERTO_API:-3000}:3000"
     environment:
       PORT: "3000"
       DB_HOST: db
@@ -115,7 +117,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
     ports:
-      - "5432:5432"
+      # El puerto del host es configurable; el interno de PostgreSQL sigue en 5432.
+      - "${PUERTO_DB:-5432}:5432"
     volumes:
       - "pgdata:/var/lib/postgresql/data"
       # Solo se ejecuta la primera vez (volumen vacio): crea la tabla visitas.
@@ -137,7 +140,7 @@ services:
     container_name: pgadmin
     restart: unless-stopped
     ports:
-      - "5050:80"
+      - "${PUERTO_PGADMIN:-5050}:80"
     environment:
       # pgAdmin rechaza dominios reservados como .local: usa .com
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@entorno.com}
@@ -159,7 +162,7 @@ services:
     container_name: jupyter
     restart: unless-stopped
     ports:
-      - "8888:8888"
+      - "${PUERTO_JUPYTER:-8888}:8888"
     environment:
       JUPYTER_TOKEN: ${JUPYTER_TOKEN:-entorno}
     volumes:
