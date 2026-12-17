@@ -5,6 +5,7 @@
 
 # Archivos de docker y configuracion en texto normal con LF.
 Dockerfile  text eol=lf
+Dockerfile.* text eol=lf
 *.yml       text eol=lf
 *.conf      text eol=lf
 *.sql       text eol=lf
@@ -17,6 +18,10 @@ Dockerfile  text eol=lf
 *.html      text eol=lf
 *.md        text eol=lf
 *.txt       text eol=lf
+*.json      text eol=lf
+*.ts        text eol=lf
+*.tsx       text eol=lf
+*.ipynb     text eol=lf
 
 # Binarios: no tocar.
 *.png       binary

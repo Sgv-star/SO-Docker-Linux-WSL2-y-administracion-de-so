@@ -8,7 +8,7 @@
 #
 # O simplemente ejecuta ./contenedor/iniciar.sh desde la raiz del repositorio.
 #
-# Puertos por defecto: panel 8080 | api 3000 | db 5432 | pgadmin 5050 | jupyter 8888
+# Puertos por defecto: panel 8080 | api 3000 | db 5432 | pgadmin 5050 | jupyter 8888 | estres 3001
 # Todos son configurables desde contenedor/.env (PUERTO_PANEL, PUERTO_API, ...).
 #
 # El servicio `monitor` se ejecuta con pid: host y el sistema de archivos del
@@ -158,7 +158,10 @@ services:
   # Jupyter Lab: notebooks para analizar las metricas
   # ---------------------------------------------------------------------------
   jupyter:
-    image: jupyter/scipy-notebook:latest
+    image: jupyter-so:1.0
+    build:
+      context: "."
+      dockerfile: jupyter.Dockerfile
     container_name: jupyter
     restart: unless-stopped
     ports:
@@ -167,6 +170,8 @@ services:
       JUPYTER_TOKEN: ${JUPYTER_TOKEN:-entorno}
     volumes:
       - "jupyter_data:/home/jovyan/work"
+      # Notebook de entrenamiento de IA provisto en la Actividad 2.
+      - "../Actividad 2:/home/jovyan/actividad2"
     networks:
       - entorno_net
     healthcheck:
@@ -175,3 +180,37 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
+
+  # ---------------------------------------------------------------------------
+  # App web de estres (Actividad 2 - Next.js 14 + App Router + TypeScript)
+  # Genera carga controlada: HTTP flood, query flood, insert flood y lock
+  # contention. Se expone en 3001 porque la API Node ya usa 3000.
+  # ---------------------------------------------------------------------------
+  estres:
+    image: estres-app:1.0
+    build:
+      context: "../estres"
+    container_name: estres
+    restart: unless-stopped
+    ports:
+      - "${PUERTO_ESTRES:-3001}:3001"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-entorno}
+      DB_USER: ${POSTGRES_USER:-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
+      # URL a la que se apunta el HTTP flood (la propia app y la API Node).
+      PUBLIC_URL: "http://localhost:3001"
+      API_OBJETIVO: "http://api:3000/api"
+    networks:
+      - entorno_net
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/api/salud"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s

@@ -72,11 +72,13 @@ PANEL="$(leer_puerto PUERTO_PANEL 8080)"
 API="$(leer_puerto PUERTO_API 3000)"
 PGADMIN="$(leer_puerto PUERTO_PGADMIN 5050)"
 JUPYTER="$(leer_puerto PUERTO_JUPYTER 8888)"
+ESTRES="$(leer_puerto PUERTO_ESTRES 3001)"
 
 echo "Panel del monitor : http://localhost:${PANEL}"
 echo "API Node          : http://localhost:${API}/api"
 echo "pgAdmin           : http://localhost:${PGADMIN}"
 echo "Jupyter Lab       : http://localhost:${JUPYTER}"
+echo "App de estres     : http://localhost:${ESTRES}  (Actividad 2)"
 echo
 echo "Comprobar el panel: curl -s http://localhost:${PANEL}/api/salud"
 echo "Cambiar puertos   : edita contenedor/.env (PUERTO_PANEL, PUERTO_API, ...)"

@@ -27,7 +27,9 @@ principales del sistema operativo donde corre el contenedor.
 .
 ├── monitor/   # Monitor: app.py, static/ (panel), Dockerfile
 ├── web/              # Panel estático + nginx.conf que sirve el panel (Nginx)
-├── contenedor/       # docker-compose.yml, .env.example, api/ (Node.js), db/
+├── contenedor/       # docker-compose.yml, .env.example, api/ (Node.js), db/, jupyter.Dockerfile
+├── estres/           # App web de estrés (Next.js 14 + TypeScript, Actividad 2)
+├── Actividad 2/      # Enunciado del miniproyecto y notebook de entrenamiento IA
 ├── docs/             # Guía técnica y de configuración del entorno (PDF)
 └── README.md
 ```
@@ -41,7 +43,8 @@ principales del sistema operativo donde corre el contenedor.
 | `api`     | Node.js 20 + Express  | 3000   | API REST conectada a PostgreSQL            |
 | `db`      | PostgreSQL 16         | 5432   | Base de datos con persistencia             |
 | `pgadmin` | pgAdmin 4             | 5050   | Administración gráfica de PostgreSQL       |
-| `jupyter` | Jupyter Lab (Python)  | 8888   | Notebooks para analizar métricas           |
+| `jupyter` | Jupyter Lab (Python + PyTorch) | 8888 | Notebooks y entrenamiento de IA  |
+| `estres`  | Next.js 14 (TypeScript) | 3001 | App web de estrés (Actividad 2)            |
 
 El monitor corre con `pid: host` y monta `/` en `/host` (solo lectura) para medir
 la **distro Ubuntu de WSL**, no el contenedor aislado.
@@ -65,7 +68,7 @@ cd SO-Docker-Linux-WSL2-y-administracion-de-so
 ```
 
 Ese único comando crea `contenedor/.env`, construye la imagen del monitor y
-levanta los seis servicios. Al terminar imprime las URLs y el estado.
+levanta los siete servicios. Al terminar imprime las URLs y el estado.
 
 ### Si aparece `Permission denied`
 
@@ -206,6 +209,7 @@ En este modo el monitor se ejecuta sobre el propio Linux, así que
 - API Node: <http://localhost:3000/api>
 - pgAdmin: <http://localhost:5050> (usuario `admin@entorno.com` / `admin123`)
 - Jupyter Lab: <http://localhost:8888> (token `entorno`)
+- App web de estrés: <http://localhost:3001>
 
 > Las credenciales por defecto están en `contenedor/.env.example`. Cámbialas en
 > `contenedor/.env` si vas a exponer el entorno fuera de tu máquina.
@@ -222,6 +226,7 @@ PUERTO_API=3000
 PUERTO_DB=5433      # <- cambiado porque 5432 estaba ocupado
 PUERTO_PGADMIN=5050
 PUERTO_JUPYTER=8888
+PUERTO_ESTRES=3001
 ```
 
 Después vuelve a levantar el entorno:
@@ -323,7 +328,105 @@ Respuesta cruda de `/api/metricas`, la fuente de datos del panel.
 | --- | --- |
 | ![pgAdmin](docs/evidencias/02-pgadmin-login.png) | ![Jupyter](docs/evidencias/03-jupyter-login.png) |
 
+## Miniproyecto (Actividad 2): Servidor de Aplicaciones Bajo Estrés
+
+El entorno se amplía con una **segunda aplicación web** que genera carga
+controlada sobre el servidor, y con un **notebook de entrenamiento de IA** que
+consume CPU y memoria RAM. La ejecución simultánea de ambas cargas produce
+condiciones de saturación observables para el análisis del sistema operativo.
+
+### Qué se añadió
+
+- **`estres/`** — aplicación web en **Next.js 14 + App Router + TypeScript**,
+  servicio nuevo en `docker-compose.yml`, sin modificar los servicios previos.
+  Expuesta en el puerto **3001** (la API Node ya usa el 3000).
+- **`Actividad 2/training_ai_model.ipynb`** — notebook de entrenamiento de una
+  red neuronal convolucional, visible en Jupyter Lab en `/home/jovyan/actividad2`.
+- **`contenedor/jupyter.Dockerfile`** — imagen de Jupyter con **PyTorch (CPU)**
+  preinstalado, para que el notebook funcione sin ejecutar `!pip install`.
+- `docker-compose.yml` — nuevo servicio `estres`, volumen del notebook y build
+  de la imagen de Jupyter. Los servicios anteriores (`monitor`, `web`, `api`,
+  `db`, `pgadmin`) no cambian.
+
+### Aplicación web de estrés (`estres/`)
+
+Panel de control en <http://localhost:3001> para iniciar y detener
+individualmente cuatro mecanismos, configurar sus parámetros y ver las métricas
+en tiempo real (CPU%, RAM%, load average, conexiones y actividad de PostgreSQL).
+
+| Mecanismo | Qué hace | Métrica observable |
+| --- | --- | --- |
+| **HTTP Flood** (`http`) | Lanza `N` peticiones HTTP concurrentes cada 50 ms contra Next.js y la API Node | CPU% del proceso `node` |
+| **Query Flood** (`query`) | Ejecuta SELECTs con JOIN y agregaciones sobre una tabla auxiliar de 20 000 filas | CPU% de `postgres`, filas `active` en `pg_stat_activity` |
+| **Insert Flood** (`insert`) | Inserta filas en lotes masivos (batch INSERT) | I/O de disco, WAL de PostgreSQL, `docker stats` |
+| **Lock Contention** (`lock`) | Dos transacciones concurrentes bloquean la misma fila | `lock wait` en `pg_stat_activity`, `pg_locks` |
+
+Parámetros configurables desde el panel: **conexiones**, **duración en
+segundos** (0 = detener manualmente) y **tamaño del lote**.
+
+La app se conecta a PostgreSQL con el driver nativo `pg` usando el nombre de
+servicio `db` de la red `entorno_net`. Las tablas auxiliares que necesita
+(`series`, `carga_insert`, `bloqueo`) se crean solas al iniciar cada mecanismo.
+
+#### API de control
+
+| Ruta | Método | Función |
+| --- | --- | --- |
+| `/api/salud` | GET | Estado de la app (objetivo del HTTP Flood) |
+| `/api/metricas` | GET | Estado de los mecanismos + métricas del sistema y de PostgreSQL |
+| `/api/estres/{http\|query\|insert\|lock}/iniciar` | POST | Inicia un mecanismo con sus parámetros |
+| `/api/estres/{http\|query\|insert\|lock}/detener` | POST | Detiene un mecanismo |
+| `/api/estres/detener-todos` | POST | Detiene los cuatro mecanismos |
+
+Ejemplo de inicio por línea de comandos:
+
+```bash
+curl -X POST http://localhost:3001/api/estres/http/iniciar \
+  -H "Content-Type: application/json" \
+  -d '{"conexiones":8,"duracionSeg":30}'
+```
+
+### Notebook de entrenamiento IA (`Actividad 2/`)
+
+El notebook `training_ai_model.ipynb` implementa una red neuronal convolucional
+profunda que genera imágenes sintéticas de alta resolución y ejecuta el loop de
+entrenamiento completo (forward + backward). Es el mecanismo que consume CPU y
+RAM en la Actividad 2.
+
+En Jupyter Lab (<http://localhost:8888>, token `entorno`) abre la carpeta
+`actividad2` y el archivo `training_ai_model.ipynb`. La primera celda de código
+instala PyTorch; las siguientes crean el dataset, el modelo y el entrenamiento.
+
+> **Importante:** el notebook trae `IMG_SIZE = 5000`, que requiere más de 8 GB
+> de RAM. Ajusta el parámetro según la memoria disponible antes de ejecutar:
+> `1500` para 8 GB, `2000` para 12 GB, `2500` o más para 16 GB. Mantén
+> `BATCH_SIZE = 1` si no hay GPU.
+
+### Procedimiento de ejecución simultánea
+
+1. Levantar el entorno (`./contenedor/iniciar.sh`) y comprobar `docker ps`.
+2. Abrir `htop`, `watch -n1 'docker stats --no-stream'`, `vmstat 2 60 > vmstat_estres.txt`
+   y `iostat -xz 2 10` en terminales independientes.
+3. En <http://localhost:3001> activar **HTTP Flood** y **Query Flood**.
+4. En Jupyter Lab ejecutar las celdas del notebook en orden, sin pausas.
+5. Observar y capturar evidencias durante al menos 5 minutos.
+6. Detener la app de estrés y luego interrumpir el kernel del notebook; esperar
+   2 minutos y capturar la recuperación del sistema.
+
+### Gestión y optimización
+
+Medidas sugeridas por la guía para recuperar el sistema bajo saturación:
+
+```bash
+renice -n 10 -p <PID_de_python>                        # bajar prioridad del entrenamiento
+docker update --cpus 1.0 jupyter                        # limitar CPUs del contenedor
+docker update --memory 3g jupyter                        # limitar la RAM del contenedor
+# y en el notebook: reducir IMG_SIZE; en el DataLoader: num_workers=0 o 1
+```
+
 ## Documentación
 
 - `docs/Configuracion entorno.pdf` — requisitos de la actividad.
 - `docs/Guía Técnica_ Entorno Multicontenedor con Docker y WSL2 (Ubuntu).pdf` — guía técnica.
+- `Actividad 2/Mini-proyecto SO (1).pdf` — enunciado del miniproyecto.
+- `Actividad 2/training_ai_model.ipynb` — notebook de entrenamiento de IA.
