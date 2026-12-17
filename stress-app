@@ -1,0 +1,20 @@
+stress-app/
+├── Dockerfile
+├── package.json
+├── tsconfig.json
+├── next.config.mjs
+├── README.md
+└── src/
+    ├── lib/
+    │   ├── db.ts              # Pool de conexiones a PostgreSQL (pg) + init de tablas
+    │   └── stressManager.ts   # Control global de los 4 motores de estrés
+    └── app/
+        ├── layout.tsx
+        ├── globals.css
+        ├── page.tsx           # Dashboard interactivo (UI)
+        └── api/
+            ├── metrics/route.ts       # CPU%, RAM% y conexiones activas en tiempo real
+            ├── stress/
+            │   ├── start/route.ts     # Inicia un mecanismo con parámetros
+            │   └── stop/route.ts      # Detiene un mecanismo específico
+            └── ping-cpu/route.ts      # Endpoint pesado usado por HTTP Flood
