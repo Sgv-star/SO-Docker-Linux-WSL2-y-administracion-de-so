@@ -3,7 +3,7 @@
 Aplicación web para monitorear en tiempo real los recursos del sistema operativo
 **Linux / WSL2 (Ubuntu)**: CPU, memoria, disco, red y procesos principales.
 
-Desarrollo siguiendo la sección **2** de `docs/Configuracion entorno.pdf`:
+Desarrollo siguiendo la sección **2** de `docs/guias/Configuracion entorno.pdf`:
 backend en Python con frontend amigable.
 
 ## Arquitectura
@@ -30,7 +30,7 @@ El backend detecta automáticamente qué está midiendo y lo reporta en
 
 **Importante:** dentro de un contenedor aislado el monitor ve la memoria y CPU
 *del contenedor*. Para monitorear WSL se usa el modo `host`, que es el que
-configura `contenedor/docker-compose.yml`.
+configura `contenedor/docker-compose.yml` (el compose vive en `contenedor/`, junto al resto de servicios).
 
 ### Cómo funciona el modo host
 

@@ -25,13 +25,13 @@ JupyterLab, y todos los archivos `.txt` / `.json` generados durante la sesión.
 - Las capturas de terminal son la **salida real** de los comandos ejecutados en el
   entorno (WSL2 Ubuntu) renderizada en Chrome headless con xterm.js; las de
   JupyterLab y panel son páginas reales capturadas con Chromium headless.
-- El notebook ejecutado es la **copia de trabajo** `Actividad 2/training_ai_model_evidencia.ipynb`
+- El notebook ejecutado es la **copia de trabajo** `notebooks/training_ai_model_evidencia.ipynb`
   (modelo reducido: `IMG_SIZE = 128`, capas densas 256, `num_workers = 0`; decisión de
   gestión §7.2 por la RAM disponible de la máquina). La escena 2 se capturó con
   `epochs = 3`; para la escena 3 (≥ 5 min de concurrencia) se amplió a `epochs = 5`,
   que es la versión que quedó ejecutada en el notebook entregado (Batch 48, Epoch 5
   completado, Loss promedio 2.3212). El notebook original
-  `Actividad 2/training_ai_model.ipynb` no se modificó.
+  `notebooks/training_ai_model.ipynb` no se modificó.
 - El límite de memoria de 3 GiB del contenedor `jupyter` se aplicó en caliente con
   `docker update --memory 3g --memory-swap 3g jupyter` (guía §7.2) y no está fijado
   en `docker-compose.yml`; se reaplica tras reiniciar WSL.

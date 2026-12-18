@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Sincroniza el panel estatico desde "monitor/static" hacia "web/".
+# Sincroniza el panel estatico desde "contenedor/monitor/static" hacia "contenedor/web/".
 #
 # Nginx sirve la copia de "web/" para no mezclar el panel con el codigo Python.
-# Edita siempre "monitor/static" y ejecuta este script tras los cambios.
+# Edita siempre "monitor/static" y ejecuta este script tras los cambios:
+#   ./contenedor/sincronizar-panel.sh
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "$0")" && pwd)"

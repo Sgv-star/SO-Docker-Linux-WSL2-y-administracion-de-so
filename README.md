@@ -25,12 +25,22 @@ principales del sistema operativo donde corre el contenedor.
 
 ```
 .
-├── monitor/   # Monitor: app.py, static/ (panel), Dockerfile
-├── web/              # Panel estático + nginx.conf que sirve el panel (Nginx)
-├── contenedor/       # docker-compose.yml, .env.example, api/ (Node.js), db/, jupyter.Dockerfile
-├── estres/           # App web de estrés (Next.js 14 + TypeScript, Actividad 2)
-├── Actividad 2/      # Enunciado del miniproyecto y notebook de entrenamiento IA
-├── docs/             # Guía técnica y de configuración del entorno (PDF)
+├── contenedor/       # Entorno Docker: compose, .env, scripts y código de los servicios
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   ├── iniciar.sh            # arranque guiado (up | down | logs)
+│   ├── sincronizar-panel.sh  # copia panel/static → web
+│   ├── jupyter.Dockerfile    # imagen Jupyter + PyTorch
+│   ├── api/                  # servicio api (Node.js + Express)
+│   ├── db/                   # servicio db (init.sql de PostgreSQL)
+│   ├── monitor/              # servicio monitor (Flask + static/)
+│   ├── web/                  # servicio web (Nginx + panel estático)
+│   └── estres/               # servicio estres (Next.js 14, Actividad 2)
+├── notebooks/        # Actividad 2: notebooks de entrenamiento IA
+├── docs/
+│   ├── guias/        # Guía técnica, configuración del entorno y enunciado (PDF)
+│   ├── evidencias/   # Capturas E5, anexo de texto y PDF consolidado
+│   └── informe-IEEE/ # Informe técnico IEEE (E4)
 └── README.md
 ```
 
@@ -76,7 +86,7 @@ Algunos sistemas (o un clon hecho antes de marcar los permisos) no conservan el
 bit de ejecución de los scripts. Se arregla con:
 
 ```bash
-chmod +x contenedor/iniciar.sh monitor/iniciar.sh sincronizar-panel.sh
+chmod +x contenedor/iniciar.sh contenedor/monitor/iniciar.sh contenedor/sincronizar-panel.sh
 ```
 
 O bien se ejecuta con `bash` sin tocar permisos:
@@ -179,7 +189,7 @@ curl -s http://localhost:8080/api/salud        # panel -> monitor
 Requiere Python 3. La forma recomendada (crea un entorno aislado):
 
 ```bash
-cd monitor
+cd contenedor/monitor
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
@@ -242,11 +252,12 @@ servicios (`api` → `db:5432`, `web` → `monitor:5000`) sigue funcionando igua
 
 ### Editar el panel
 
-El panel vive en `monitor/static/`. Nginx sirve una copia en `web/` para no
-mezclar el panel con el código Python. Tras editar el original, sincroniza:
+El panel vive en `contenedor/monitor/static/`. Nginx sirve una copia en
+`contenedor/web/` para no mezclar el panel con el código Python. Tras editar el
+original, sincroniza:
 
 ```bash
-./sincronizar-panel.sh
+./contenedor/sincronizar-panel.sh
 ```
 
 ### Permisos necesarios
@@ -337,10 +348,10 @@ condiciones de saturación observables para el análisis del sistema operativo.
 
 ### Qué se añadió
 
-- **`estres/`** — aplicación web en **Next.js 14 + App Router + TypeScript**,
+- **`contenedor/estres/`** — aplicación web en **Next.js 14 + App Router + TypeScript**,
   servicio nuevo en `docker-compose.yml`, sin modificar los servicios previos.
   Expuesta en el puerto **3001** (la API Node ya usa el 3000).
-- **`Actividad 2/training_ai_model.ipynb`** — notebook de entrenamiento de una
+- **`notebooks/training_ai_model.ipynb`** — notebook de entrenamiento de una
   red neuronal convolucional, visible en Jupyter Lab en `/home/jovyan/actividad2`.
 - **`contenedor/jupyter.Dockerfile`** — imagen de Jupyter con **PyTorch (CPU)**
   preinstalado, para que el notebook funcione sin ejecutar `!pip install`.
@@ -348,7 +359,7 @@ condiciones de saturación observables para el análisis del sistema operativo.
   de la imagen de Jupyter. Los servicios anteriores (`monitor`, `web`, `api`,
   `db`, `pgadmin`) no cambian.
 
-### Aplicación web de estrés (`estres/`)
+### Aplicación web de estrés (`contenedor/estres/`)
 
 Panel de control en <http://localhost:3001> para iniciar y detener
 individualmente cuatro mecanismos, configurar sus parámetros y ver las métricas
@@ -386,7 +397,7 @@ curl -X POST http://localhost:3001/api/estres/http/iniciar \
   -d '{"conexiones":8,"duracionSeg":30}'
 ```
 
-### Notebook de entrenamiento IA (`Actividad 2/`)
+### Notebook de entrenamiento IA (`notebooks/`)
 
 El notebook `training_ai_model.ipynb` implementa una red neuronal convolucional
 profunda que genera imágenes sintéticas de alta resolución y ejecuta el loop de
@@ -441,11 +452,11 @@ simultánea ≥ 5 min, decisión de optimización y recuperación), junto con la
 - [`README.md`](docs/evidencias/E5-actividad2/README.md) — índice por escena y notas metodológicas.
 
 Para las evidencias se ejecutó la copia de trabajo
-`Actividad 2/training_ai_model_evidencia.ipynb` (modelo reducido: `IMG_SIZE = 128`,
+`notebooks/training_ai_model_evidencia.ipynb` (modelo reducido: `IMG_SIZE = 128`,
 capas densas 256, `num_workers = 0`; decisión de gestión §7.2 por la RAM disponible;
 `epochs = 3` en la escena de sólo notebook y `epochs = 5` para cubrir los ≥ 5 min de la
 ejecución simultánea, versión que queda ejecutada en el notebook entregado), sin
-modificar el notebook original `Actividad 2/training_ai_model.ipynb`.
+modificar el notebook original `notebooks/training_ai_model.ipynb`.
 El límite de memoria de 3 GiB del contenedor `jupyter` se aplicó en caliente con
 `docker update --memory 3g --memory-swap 3g jupyter`; `htop`, `iostat` (sysstat) y
 `stress-ng` se instalaron sin sudo en `~/.local/opt` con wrappers en `~/.local/bin`.
@@ -461,7 +472,8 @@ las evidencias E5.
 
 ## Documentación
 
-- `docs/Configuracion entorno.pdf` — requisitos de la actividad.
-- `docs/Guía Técnica_ Entorno Multicontenedor con Docker y WSL2 (Ubuntu).pdf` — guía técnica.
-- `Actividad 2/Mini-proyecto SO (1).pdf` — enunciado del miniproyecto.
-- `Actividad 2/training_ai_model.ipynb` — notebook de entrenamiento de IA.
+- `docs/guias/Configuracion entorno.pdf` — requisitos de la actividad.
+- `docs/guias/Guía Técnica_ Entorno Multicontenedor con Docker y WSL2 (Ubuntu).pdf` — guía técnica.
+- `docs/guias/Mini-proyecto SO (1).pdf` — enunciado del miniproyecto.
+- `notebooks/training_ai_model.ipynb` — notebook original de entrenamiento de IA.
+- `notebooks/training_ai_model_evidencia.ipynb` — copia de trabajo ejecutada (evidencias E5).

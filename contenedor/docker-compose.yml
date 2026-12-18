@@ -34,8 +34,8 @@ services:
   monitor:
     image: monitor-so:1.0
     build:
-      # Contexto relativo a este archivo: funciona desde cualquier ruta.
-      context: "../monitor"
+      # Contexto relativo a este archivo (servicios viven en contenedor/): funciona desde cualquier ruta.
+      context: "./monitor"
     container_name: monitor
     restart: unless-stopped
     # pid: host -> ve todos los procesos del WSL.
@@ -69,8 +69,8 @@ services:
       - "${PUERTO_PANEL:-8080}:80"
     volumes:
       # Rutas relativas a este archivo: no dependen del directorio de trabajo.
-      - "../web:/usr/share/nginx/html:ro"
-      - "../web/nginx.conf:/etc/nginx/conf.d/default.conf:ro"
+      - "./web:/usr/share/nginx/html:ro"
+      - "./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro"
     networks:
       - entorno_net
     depends_on:
@@ -170,8 +170,8 @@ services:
       JUPYTER_TOKEN: ${JUPYTER_TOKEN:-entorno}
     volumes:
       - "jupyter_data:/home/jovyan/work"
-      # Notebook de entrenamiento de IA provisto en la Actividad 2.
-      - "../Actividad 2:/home/jovyan/actividad2"
+      # Notebooks de entrenamiento de IA del miniproyecto (carpeta notebooks/ en la raiz).
+      - "../notebooks:/home/jovyan/actividad2"
     networks:
       - entorno_net
     healthcheck:
@@ -189,7 +189,7 @@ services:
   estres:
     image: estres-app:1.0
     build:
-      context: "../estres"
+      context: "./estres"
     container_name: estres
     restart: unless-stopped
     ports:
