@@ -1,23 +1,24 @@
 # Informe técnico IEEE (E4) — Actividad 2
 
-Artículo en formato IEEE (dos columnas, Times New Roman, abstract 197 palabras, secciones I–VI y 9 referencias) de **4 páginas** (mínimo exigido por la guía: 4).
+Artículo en formato IEEE (dos columnas, Times New Roman, abstract de 232 palabras, secciones I–VI + apéndice y 10 referencias) de **8 páginas**.
 
 - `Informe-IEEE-Actividad2.pdf` — artículo final.
-- `informe_ieee.html` — fuente del artículo (HTML+Courier/Times, columnas CSS); se renderiza a PDF con Chrome headless.
-- `capturas/` — copias de las 6 figuras usadas (tomadas del anexo de evidencias E5, `docs/evidencias/E5-actividad2/capturas/`).
+- `informe_ieee.html` — fuente del artículo (HTML+Times, columnas CSS); se renderiza a PDF con Chrome headless.
+- `capturas/` — copias de las 11 figuras usadas (tomadas del anexo de evidencias E5, `docs/evidencias/E5-actividad2/capturas/`).
 
 ## Contenido
 
 | Sección | Resumen |
 |---|---|
-| Abstract / Palabras clave | 197 palabras; síntesis de metodología y resultados. |
-| I. Introducción | Contexto, problema y organización. |
-| II. Marco teórico | Gestión de procesos (nice, load average), monitoreo (htop, vmstat, iostat, docker stats), Docker/cgroups/WSL2. |
-| III. Metodología | 7 servicios, herramientas, escenarios S0–S4. |
-| IV. Resultados | Tabla I (línea base/Act. 1), Fig. 2–3 (htop HTTP/Query), Tabla II (simultáneo, 15–300 s), Fig. 4–6, Tabla III (optimización y recuperación). |
-| V. Análisis | Tabla IV (causa → recurso → métrica → decisión), cuello de botella y justificación de decisiones. |
-| VI. Conclusiones | Aprendizajes, limitaciones y trabajo futuro. |
-| Referencias | 9 referencias en formato IEEE. |
+| Abstract / Palabras clave | 232 palabras; síntesis de metodología y resultados. |
+| I. Introducción | Contexto, problema, objetivos, aportaciones y organización. |
+| II. Marco teórico | Planificación CFS y nice, memoria virtual/swap, cgroups v2, Docker, WSL2 y herramientas de monitoreo (htop, vmstat, iostat, docker stats, pg_stat_activity). |
+| III. Metodología | Entorno (Tabla I, 7 servicios), mecanismos de estrés (Tabla II), escenarios S0–S4 (Tabla III), procedimiento de captura y limitaciones. |
+| IV. Resultados | S0 reposo (Fig. 1); S1 Actividad 1 (Tabla IV, Fig. 2a/2b); S2 entrenamiento (Tabla V, Fig. 3–5); S3 simultáneo (Tabla VI, Fig. 6–7, vmstat 60 muestras); S4 optimización y recuperación (Tabla VII, Fig. 8–10). |
+| V. Análisis | Tabla VIII (causa → recurso → métrica → decisión), cuellos de botella, efectividad de las decisiones de gestión y limitaciones. |
+| VI. Conclusiones | Aprendizajes y trabajo futuro. |
+| Referencias | 10 referencias en formato IEEE. |
+| Apéndice A | Comandos de reproducción. |
 
 ## Fuente de los datos
 
