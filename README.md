@@ -450,6 +450,15 @@ El límite de memoria de 3 GiB del contenedor `jupyter` se aplicó en caliente c
 `docker update --memory 3g --memory-swap 3g jupyter`; `htop`, `iostat` (sysstat) y
 `stress-ng` se instalaron sin sudo en `~/.local/opt` con wrappers en `~/.local/bin`.
 
+### Informe técnico IEEE (E4)
+
+Artículo en formato IEEE (dos columnas, abstract, secciones I–VI y 9 referencias) de
+4 páginas que resume metodología, resultados cuantitativos, análisis y conclusiones de
+la Actividad 2, en [`docs/informe-IEEE/`](docs/informe-IEEE/):
+[`Informe-IEEE-Actividad2.pdf`](docs/informe-IEEE/Informe-IEEE-Actividad2.pdf), la fuente
+`informe_ieee.html` y las figuras en `capturas/`. Todos los datos citados provienen de
+las evidencias E5.
+
 ## Documentación
 
 - `docs/Configuracion entorno.pdf` — requisitos de la actividad.
