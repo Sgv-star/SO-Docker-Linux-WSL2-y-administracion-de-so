@@ -88,7 +88,7 @@ export function iniciarMecanismo(
   nombre: keyof GlobalState["mecanismos"],
   parametros: Record<string, unknown>,
   duracionSeg: number,
-  corre: (m: MechanismState) => void,
+  corre: (m: MechanismState) => void | Promise<void>,
   intervaloMs: number
 ) {
   detenerMecanismo(nombre);
@@ -101,12 +101,22 @@ export function iniciarMecanismo(
   m.duracionMs = 0;
   m.parametros = parametros;
 
+  // Backpressure: no se lanza una ronda nueva mientras la anterior sigue en
+  // curso. Sin esto, un tick lento (p.ej. query flood) acumula rondas sin
+  // limite y el mecanismo no se detiene nunca porque el event loop queda
+  // saturado y el timer de parada no se ejecuta.
+  let enCurso = false;
   const iv = setInterval(() => {
-    try {
-      corre(m);
-    } catch {
-      m.errores += 1;
-    }
+    if (!m.activo || enCurso) return;
+    enCurso = true;
+    Promise.resolve()
+      .then(() => corre(m))
+      .catch(() => {
+        m.errores += 1;
+      })
+      .finally(() => {
+        enCurso = false;
+      });
   }, intervaloMs);
   estado.intervalos[nombre] = iv;
 

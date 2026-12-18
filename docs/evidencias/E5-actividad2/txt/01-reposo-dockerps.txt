@@ -1,0 +1,8 @@
+NAMES     STATUS                    PORTS
+estres    Up 11 minutes (healthy)   0.0.0.0:3001->3001/tcp, [::]:3001->3001/tcp
+jupyter   Up 33 minutes (healthy)   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+pgadmin   Up 33 minutes             443/tcp, 0.0.0.0:5050->80/tcp, [::]:5050->80/tcp
+api       Up 33 minutes             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+web       Up 33 minutes             0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+db        Up 33 minutes (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+monitor   Up 33 minutes (healthy)   5000/tcp

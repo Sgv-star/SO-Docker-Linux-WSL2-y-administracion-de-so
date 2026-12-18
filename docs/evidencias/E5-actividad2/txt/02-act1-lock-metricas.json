@@ -1,0 +1,64 @@
+{
+ "mecanismos": {
+  "http": {
+   "activo": false,
+   "inicio": 1797538624149,
+   "fin": 1797538649171,
+   "peticiones": 2256,
+   "errores": 0,
+   "duracionMs": 25022,
+   "parametros": {
+    "conexiones": 4,
+    "duracionSeg": 25
+   }
+  },
+  "query": {
+   "activo": false,
+   "inicio": 1797538661078,
+   "fin": 1797538676079,
+   "peticiones": 1,
+   "errores": 0,
+   "duracionMs": 15001,
+   "parametros": {
+    "conexiones": 1,
+    "duracionSeg": 15
+   }
+  },
+  "insert": {
+   "activo": false,
+   "inicio": 1797538769400,
+   "fin": 1797538794401,
+   "peticiones": 75200,
+   "errores": 0,
+   "duracionMs": 25001,
+   "parametros": {
+    "sizeLote": 200,
+    "duracionSeg": 25
+   }
+  },
+  "lock": {
+   "activo": true,
+   "inicio": 1797538800658,
+   "fin": null,
+   "peticiones": 39,
+   "errores": 0,
+   "duracionMs": 0,
+   "parametros": {
+    "duracionSeg": 25
+   }
+  }
+ },
+ "metricas": {
+  "cpuPct": 5,
+  "ramPct": 31.3,
+  "ramUsadaGb": 1.25,
+  "ramTotalGb": 4,
+  "loadAvg": 0.54,
+  "conexionesDb": 3,
+  "conexionesActivas": 2,
+  "conexionesEspera": 1,
+  "procesosBloqueados": 1,
+  "uptimeSeg": 2525
+ },
+ "fecha": "2026-12-17T20:20:22.759Z"
+}

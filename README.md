@@ -424,6 +424,32 @@ docker update --memory 3g jupyter                        # limitar la RAM del co
 # y en el notebook: reducir IMG_SIZE; en el DataLoader: num_workers=0 o 1
 ```
 
+### Evidencias (E5) — capturas y PDF
+
+Las capturas etiquetadas de **htop, vmstat, iostat y docker stats** de cada escenario
+(estado inicial, Actividad 1 por mecanismo, Actividad 2 sólo notebook, ejecución
+simultánea ≥ 5 min, decisión de optimización y recuperación), junto con las de
+`pg_stat_activity`, el panel de estrés y JupyterLab, están en
+[`docs/evidencias/E5-actividad2/`](docs/evidencias/E5-actividad2/):
+
+- [`Evidencias-E5-Actividad2.pdf`](docs/evidencias/E5-actividad2/Evidencias-E5-Actividad2.pdf) —
+  PDF consolidado: portada, índice por escena, las 112 capturas etiquetadas y el anexo
+  con los 88 archivos `.txt`/`.json`.
+- `capturas/escena-*/` — las mismas capturas PNG agrupadas por escena.
+- `txt/` — la salida de texto de cada captura (`htop`, `docker stats`, `vmstat`,
+  `iostat`, `pg_stat_activity`, `vmstat_estres.txt`, métricas JSON).
+- [`README.md`](docs/evidencias/E5-actividad2/README.md) — índice por escena y notas metodológicas.
+
+Para las evidencias se ejecutó la copia de trabajo
+`Actividad 2/training_ai_model_evidencia.ipynb` (modelo reducido: `IMG_SIZE = 128`,
+capas densas 256, `num_workers = 0`; decisión de gestión §7.2 por la RAM disponible;
+`epochs = 3` en la escena de sólo notebook y `epochs = 5` para cubrir los ≥ 5 min de la
+ejecución simultánea, versión que queda ejecutada en el notebook entregado), sin
+modificar el notebook original `Actividad 2/training_ai_model.ipynb`.
+El límite de memoria de 3 GiB del contenedor `jupyter` se aplicó en caliente con
+`docker update --memory 3g --memory-swap 3g jupyter`; `htop`, `iostat` (sysstat) y
+`stress-ng` se instalaron sin sudo en `~/.local/opt` con wrappers en `~/.local/bin`.
+
 ## Documentación
 
 - `docs/Configuracion entorno.pdf` — requisitos de la actividad.

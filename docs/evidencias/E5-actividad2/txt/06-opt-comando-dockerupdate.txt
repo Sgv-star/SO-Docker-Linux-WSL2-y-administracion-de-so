@@ -1,0 +1,4 @@
+$ docker update --cpus 1.0 jupyter
+jupyter
+---
+NanoCpus=1000000000

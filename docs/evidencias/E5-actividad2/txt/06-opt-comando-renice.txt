@@ -1,0 +1,11 @@
+ps -eo pid,ni,rss,args | grep ipykernel_launcher
+   2807 1469420 /opt/conda/bin/python -m ipykernel_launcher -f /home/jovyan/.local/share/jupyter/runtime/kernel-5edecced-acdd-4b76-88b8-71c063e4cd11.json
+   2808 66808 /opt/conda/bin/python -m ipykernel_launcher -f /home/jovyan/.local/share/jupyter/runtime/kernel-ac31c9dc-e0ce-4746-8db0-992b6bb9347e.json
+
+$ docker exec jupyter renice -n 10 -p 2807 2808
+2807 (process ID) old priority 0, new priority 10
+2808 (process ID) old priority 0, new priority 10
+
+$ ps -eo pid,ni,rss,args | grep ipykernel_launcher  (despues del renice)
+   2807 1530704 /opt/conda/bin/python -m ipykernel_launcher -f /home/jovyan/.local/share/jupyter/runtime/kernel-5edecced-acdd-4b76-88b8-71c063e4cd11.json
+   2808 66808 /opt/conda/bin/python -m ipykernel_launcher -f /home/jovyan/.local/share/jupyter/runtime/kernel-ac31c9dc-e0ce-4746-8db0-992b6bb9347e.json

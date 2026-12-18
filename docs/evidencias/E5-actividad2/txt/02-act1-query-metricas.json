@@ -1,0 +1,64 @@
+{
+ "mecanismos": {
+  "http": {
+   "activo": false,
+   "inicio": 1797538624149,
+   "fin": 1797538649171,
+   "peticiones": 2256,
+   "errores": 0,
+   "duracionMs": 25022,
+   "parametros": {
+    "conexiones": 4,
+    "duracionSeg": 25
+   }
+  },
+  "query": {
+   "activo": false,
+   "inicio": 1797538661078,
+   "fin": 1797538676079,
+   "peticiones": 0,
+   "errores": 0,
+   "duracionMs": 15001,
+   "parametros": {
+    "conexiones": 1,
+    "duracionSeg": 15
+   }
+  },
+  "insert": {
+   "activo": false,
+   "inicio": 1797538306274,
+   "fin": 1797538331274,
+   "peticiones": 70400,
+   "errores": 0,
+   "duracionMs": 25000,
+   "parametros": {
+    "sizeLote": 200,
+    "duracionSeg": 25
+   }
+  },
+  "lock": {
+   "activo": false,
+   "inicio": 1797538350942,
+   "fin": 1797538375943,
+   "peticiones": 44,
+   "errores": 0,
+   "duracionMs": 25001,
+   "parametros": {
+    "duracionSeg": 25
+   }
+  }
+ },
+ "metricas": {
+  "cpuPct": 24.6,
+  "ramPct": 31.4,
+  "ramUsadaGb": 1.26,
+  "ramTotalGb": 4,
+  "loadAvg": 1.24,
+  "conexionesDb": 2,
+  "conexionesActivas": 2,
+  "conexionesEspera": 0,
+  "procesosBloqueados": 0,
+  "uptimeSeg": 2383
+ },
+ "fecha": "2026-12-17T20:18:00.538Z"
+}

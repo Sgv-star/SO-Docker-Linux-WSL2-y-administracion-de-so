@@ -1,0 +1,6 @@
+ state  | count 
+--------+-------
+        |     5
+ active |     2
+(2 rows)
+

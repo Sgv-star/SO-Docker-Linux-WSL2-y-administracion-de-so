@@ -9,3 +9,6 @@ package-lock.json
 .next/
 *.tsbuildinfo
 
+
+# Jupyter
+.ipynb_checkpoints/

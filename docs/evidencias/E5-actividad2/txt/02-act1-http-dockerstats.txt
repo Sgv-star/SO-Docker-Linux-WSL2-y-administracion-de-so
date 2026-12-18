@@ -1,0 +1,8 @@
+NAME      CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O
+estres    111.38%   127MiB / 3.721GiB     3.33%     1.21MB / 1.67MB   8.64MB / 4.1kB
+jupyter   0.01%     143.3MiB / 3GiB       4.67%     2.82kB / 264B     223MB / 12.3kB
+pgadmin   0.04%     284MiB / 3.721GiB     7.45%     3.01kB / 126B     136MB / 688kB
+api       20.98%    58.17MiB / 3.721GiB   1.53%     2.82MB / 2.73MB   60.6MB / 65.5kB
+web       0.00%     7.969MiB / 3.721GiB   0.21%     2.97kB / 126B     9.26MB / 4.1kB
+db        15.66%    142.6MiB / 3.721GiB   3.74%     1.37MB / 1.25MB   202MB / 70MB
+monitor   0.03%     51.48MiB / 3.721GiB   1.35%     2.98kB / 126B     50.9MB / 0B
